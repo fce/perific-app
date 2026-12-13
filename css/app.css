@@ -107,6 +107,11 @@ h1, h2, h3, p { margin: 0; }
 .charger-icon { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; background: var(--surface-2); flex: none; }
 .charger-icon svg { width: 28px; height: 28px; }
 .charger-icon.charging { background: var(--accent-soft); color: var(--accent-text); }
+.charger-icon.car { background: var(--surface-2); overflow: hidden; }
+.charger-icon.car img { width: 46px; height: 46px; object-fit: contain; }
+.charger-icon.car.charging { background: var(--accent-soft); box-shadow: 0 0 0 2px var(--accent); }
+.check { display: flex; align-items: center; gap: 10px; font-size: 15px; cursor: pointer; }
+.check input { width: 20px; height: 20px; accent-color: var(--accent); margin: 0; }
 .status-title { font-size: 19px; font-weight: 700; }
 .actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-top: 16px; }
 

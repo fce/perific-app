@@ -41,11 +41,16 @@ function waitText() {
   return 'Väntar på att bilen ska börja ladda.';
 }
 
+// Bil ansluten: bil ansluten, laddar, klar, redo, väntar på RFID/schema, pausad
+const CAR_STATES = [2, 3, 4, 6, 7, 8, 9];
+
 export function chargerSummary(compact = false) {
   const { st, title, text } = chargerStatus();
   return `
     <div class="charger-status">
-      <div class="charger-icon ${st === 3 ? 'charging' : ''}">${icon('charger')}</div>
+      ${CAR_STATES.includes(st)
+        ? `<div class="charger-icon car ${st === 3 ? 'charging' : ''}"><img src="icons/car.png" alt="Bil ansluten" width="52" height="52"></div>`
+        : `<div class="charger-icon">${icon('charger')}</div>`}
       <div class="grow"><div class="small muted">${esc(state.charger?.Name || 'Laddbox')}</div>
         <div class="status-title">${esc(title)}</div>
         <div class="small muted">${esc(text)}</div></div>

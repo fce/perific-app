@@ -217,7 +217,7 @@ export const SettingsView = {
       </div>
       <p class="small muted" style="text-align:center;margin:24px 0 8px">Inofficiell app som använder Perifics API.</p>`;
     main.querySelector('#logout').addEventListener('click', async () => {
-      if (await confirmSheet('Logga ut?', 'Du behöver logga in igen för att se din data.', 'Logga ut')) await auth.logout();
+      if (await confirmSheet('Logga ut?', 'Sparade inloggningsuppgifter tas bort från den här enheten. Du behöver logga in igen.', 'Logga ut')) await auth.logout();
     });
   },
 };

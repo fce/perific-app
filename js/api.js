@@ -1,6 +1,7 @@
 // Tunn klient mot Perifics API (samma API som appnext.perific.com använder).
 const BASE = 'https://api.perific.com/';
 const STORE_KEY = 'perific.session';
+const CRED_KEY = 'perific.creds'; // sparas bara om användaren valt "Kom ihåg mig"
 
 let session = load();
 let refreshing = null;
@@ -21,14 +22,26 @@ export const auth = {
   get loggedIn() { return !!session?.token; },
   onChange(fn) { listeners.add(fn); return () => listeners.delete(fn); },
 
-  async login(username, password) {
+  async login(username, password, remember = false) {
     const res = await raw('POST', 'v2/auth/login', { username: username.trim(), password }, { noAuth: true });
     save({ user: res.user, token: res.tokenInfo });
+    if (remember) storeCreds(username.trim(), password);
     return res.user;
+  },
+
+  get hasSavedLogin() { return !!readCreds(); },
+
+  // Loggar in automatiskt med sparade uppgifter. Returnerar true om det gick.
+  async autoLogin() {
+    const c = readCreds();
+    if (!c) return false;
+    try { await this.login(c.u, c.p); return true; }
+    catch (e) { if (e.status === 400 || e.status === 401) forgetCreds(); return false; }
   },
 
   async logout() {
     try { await raw('POST', 'v2/auth/logout', {}); } catch { /* ignoreras */ }
+    forgetCreds();
     save(null);
   },
 
@@ -47,6 +60,15 @@ export const auth = {
         const res = await raw('POST', 'v2/auth/refresh', { token: t.token, refreshToken: t.refreshToken }, { noAuth: true, bearer: t.token });
         save({ user: res.user, token: res.tokenInfo });
       } catch (e) {
+        // Refresh-token ogiltigt → försök logga in igen med sparade uppgifter.
+        const c = readCreds();
+        if (c) {
+          try {
+            const res = await raw('POST', 'v2/auth/login', { username: c.u, password: c.p }, { noAuth: true });
+            save({ user: res.user, token: res.tokenInfo });
+            return;
+          } catch { /* faller igenom */ }
+        }
         save(null);
         throw new AuthError();
       } finally {
@@ -56,6 +78,18 @@ export const auth = {
     return refreshing;
   },
 };
+
+function readCreds() {
+  try { const c = JSON.parse(atob(localStorage.getItem(CRED_KEY) || '')); return c?.u && c?.p ? c : null; } catch { return null; }
+}
+function storeCreds(u, p) {
+  localStorage.setItem(CRED_KEY, btoa(JSON.stringify({ u, p })));
+  // Spara även i webbläsarens/telefonens lösenordshanterare där det stöds (Chrome/Android).
+  if (window.PasswordCredential) {
+    try { navigator.credentials.store(new PasswordCredential({ id: u, password: p, name: u })); } catch { /* valfritt */ }
+  }
+}
+function forgetCreds() { localStorage.removeItem(CRED_KEY); }
 
 export class AuthError extends Error { constructor() { super('Du behöver logga in igen'); this.auth = true; } }
 export class ApiError extends Error {

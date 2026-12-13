@@ -165,6 +165,7 @@ function renderLogin() {
       <form class="card stack" id="login">
         <div class="field"><label for="u">E-post</label><input class="input" id="u" name="u" type="email" autocomplete="username" inputmode="email" required></div>
         <div class="field"><label for="p">Lösenord</label><input class="input" id="p" name="p" type="password" autocomplete="current-password" required></div>
+        <label class="check"><input type="checkbox" name="remember" checked> Kom ihåg mig och logga in automatiskt</label>
         <div id="err" class="notice bad" hidden></div>
         <button class="btn primary block" type="submit">Logga in</button>
         <a class="small muted" style="text-align:center" href="https://appnext.perific.com/auth/forgot-password" target="_blank" rel="noopener">Glömt lösenordet?</a>
@@ -179,7 +180,7 @@ function renderLogin() {
     const err = f.querySelector('#err');
     err.hidden = true; btn.disabled = true; btn.innerHTML = '<span class="spin"></span>';
     try {
-      await auth.login(f.u.value, f.p.value);
+      await auth.login(f.u.value, f.p.value, f.remember.checked);
       root.innerHTML = '';
       await boot();
     } catch (ex) {
@@ -192,7 +193,12 @@ function renderLogin() {
 
 /* ================= Start ================= */
 async function boot() {
-  if (!auth.loggedIn) return renderLogin();
+  if (!auth.loggedIn) {
+    if (auth.hasSavedLogin) {
+      root.innerHTML = `<main class="login"><div class="empty"><span class="spin"></span><p style="margin-top:10px">Loggar in…</p></div></main>`;
+      if (!(await auth.autoLogin())) return renderLogin();
+    } else return renderLogin();
+  }
   root.innerHTML = `<main class="app"><div class="page-head"><h1>Perific</h1></div><div class="card"><div class="empty"><span class="spin"></span></div></div></main>`;
   try {
     await loadCore();

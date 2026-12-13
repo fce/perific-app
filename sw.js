@@ -1,7 +1,7 @@
 // Enkel service worker: appens filer cachas så den startar snabbt och offline.
 // API-anrop går alltid direkt till nätet.
-const VERSION = 'perific-v1';
-const SHELL = ['./', './index.html', './css/app.css', './js/app.js', './js/api.js', './js/ui.js', './js/views.js', './js/charge.js', './manifest.webmanifest', './icons/icon-192.png'];
+const VERSION = 'perific-v2';
+const SHELL = ['./', './index.html', './css/app.css', './js/app.js', './js/api.js', './js/ui.js', './js/views.js', './js/charge.js', './manifest.webmanifest', './icons/icon-192.png', './icons/car.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
